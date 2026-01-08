@@ -51,6 +51,32 @@ defmodule AshPhoenix.Test.Post do
       change before_action(fn changeset, _ -> Ash.Changeset.add_error(changeset, "nope") end)
     end
 
+    create :create_with_context do
+      argument(:comments, {:array, :map})
+
+      change set_context(%{shared: %{context_key: "foo"}})
+
+      change(
+        manage_relationship(:comments,
+          on_no_match: {:create, :create_with_context},
+          on_match: :ignore
+        )
+      )
+    end
+
+    create :create_with_context_validate do
+      argument(:comments, {:array, :map})
+
+      change set_context(%{shared: %{context_key: "foo"}})
+
+      change(
+        manage_relationship(:comments,
+          on_no_match: {:create, :create_with_context_validate},
+          on_match: :ignore
+        )
+      )
+    end
+
     create :create do
       primary?(true)
 

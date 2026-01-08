@@ -30,6 +30,19 @@ defmodule AshPhoenix.Test.Comment do
       filter(expr(featured == true))
     end
 
+    create :create_with_context_validate do
+      argument(:post, :map)
+      change(manage_relationship(:post, type: :direct_control))
+      change set_attribute(:context_text, expr(^context(:context_key)))
+      validate {AshPhoenix.Test.ValidateContextIsSet, key: :context_key, value: "foo"}
+    end
+
+    create :create_with_context do
+      argument(:post, :map)
+      change(manage_relationship(:post, type: :direct_control))
+      change set_attribute(:context_text, expr(^context(:context_key)))
+    end
+
     create :create do
       primary?(true)
       argument(:post, :map)
@@ -59,6 +72,7 @@ defmodule AshPhoenix.Test.Comment do
 
     attribute(:featured, :boolean, default: false, public?: true)
     attribute(:text, :string, allow_nil?: false, public?: true)
+    attribute(:context_text, :string, allow_nil?: true, public?: true)
   end
 
   relationships do
